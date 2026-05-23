@@ -1,0 +1,10 @@
+{
+  "provider_slug": "my-watchdog-{{ cookiecutter.port | replace('_', '-') }}",
+  "package_name": "agent_watchdog_{{ cookiecutter.port }}",
+  "provider_name": "my-{{ cookiecutter.port }}",
+  "port": "mission_control",
+  "version": "0.1.0",
+  "description": "A custom provider adapter for Agent Watchdog",
+  "author": "Your Name",
+  "license": "MIT"
+}

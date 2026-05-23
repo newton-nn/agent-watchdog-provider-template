@@ -1,0 +1,135 @@
+"""
+{{ cookiecutter.port | replace('_', ' ') | title }} adapter for Agent Watchdog.
+
+Provider: {{ cookiecutter.provider_name }}
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+{%- if cookiecutter.port == "mission_control" %}
+from agent_watchdog.ports.mission_control import (
+    DashboardProjectionFeed,
+    DashboardCommandSink,
+)
+
+class {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Projection(DashboardProjectionFeed):
+    """Custom dashboard projection."""
+
+    def __init__(self, **kwargs: Any):
+        self._events: list[dict[str, Any]] = []
+
+    def feed_event(self, event: dict[str, Any]) -> None:
+        self._events.append(event)
+
+    def build_ui_state(self) -> dict[str, Any]:
+        return {"events": self._events, "provider": "{{ cookiecutter.provider_name }}"}
+
+
+class {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}CommandSink(DashboardCommandSink):
+    """Custom dashboard command handler."""
+
+    def handle_command(self, command: dict[str, Any]) -> dict[str, Any]:
+        return {"status": "ack", "command": command.get("type")}
+
+
+def get_provider(config: dict[str, Any]) -> dict[str, Any]:
+    """Entry-point factory."""
+    projection = {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Projection(**config)
+    sink = {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}CommandSink(**config)
+    return {"feed": projection, "sink": sink}
+{%- elif cookiecutter.port == "notifier" %}
+from agent_watchdog.ports.notifier import Notification, NotifierPort
+
+class {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Notifier(NotifierPort):
+    """Custom notification adapter."""
+
+    def __init__(self, **kwargs: Any):
+        self.name = "{{ cookiecutter.provider_name }}"
+
+    def notify(self, notification: Notification) -> bool:
+        # TODO: implement your notification logic
+        return True
+
+
+def get_provider(config: dict[str, Any]) -> {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Notifier:
+    return {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Notifier(**config)
+{%- elif cookiecutter.port == "identity" %}
+from agent_watchdog.ports.identity import CallContext, IdentityPort
+
+class {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Identity(IdentityPort):
+    """Custom identity resolver."""
+
+    def __init__(self, **kwargs: Any):
+        self.name = "{{ cookiecutter.provider_name }}"
+
+    def resolve(self, request: dict[str, Any]) -> CallContext:
+        # TODO: resolve identity from request
+        return CallContext(identity="anon", authenticated=False)
+
+
+def get_provider(config: dict[str, Any]) -> {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Identity:
+    return {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Identity(**config)
+{%- elif cookiecutter.port == "auth" %}
+from agent_watchdog.ports.auth import AuthPort, AuthResult, Permission
+
+class {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Auth(AuthPort):
+    """Custom auth adapter."""
+
+    def __init__(self, **kwargs: Any):
+        self.name = "{{ cookiecutter.provider_name }}"
+
+    def authenticate(self, request: dict[str, Any]) -> AuthResult:
+        return AuthResult(True, "user", {Permission.VIEW})
+
+    def authorize(self, identity: str, permission: Permission) -> bool:
+        return True
+
+
+def get_provider(config: dict[str, Any]) -> {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Auth:
+    return {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Auth(**config)
+{%- elif cookiecutter.port == "ingress" %}
+from agent_watchdog.ports.ingress import IngressAdapter
+
+class {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Ingress(IngressAdapter):
+    """Custom webhook/event ingress."""
+
+    def __init__(self, **kwargs: Any):
+        self.name = "{{ cookiecutter.provider_name }}"
+
+    def handle(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return {"status": "received"}
+
+
+def get_provider(config: dict[str, Any]) -> {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Ingress:
+    return {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Ingress(**config)
+{%- elif cookiecutter.port == "policy" %}
+from agent_watchdog.ports.policy import PolicyPort
+
+class {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Policy(PolicyPort):
+    """Custom retry/lease policy adapter."""
+
+    def __init__(self, **kwargs: Any):
+        self.name = "{{ cookiecutter.provider_name }}"
+
+    def evaluate(self, state: dict[str, Any]) -> dict[str, Any]:
+        return {"action": "continue"}
+
+
+def get_provider(config: dict[str, Any]) -> {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Policy:
+    return {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}Policy(**config)
+{%- else %}
+from typing import Any
+
+class {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}:
+    """TODO: implement your adapter."""
+
+    def __init__(self, **kwargs: Any):
+        self.name = "{{ cookiecutter.provider_name }}"
+
+
+def get_provider(config: dict[str, Any]) -> {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}:
+    return {{ cookiecutter.provider_name | replace('-', ' ') | title | replace(' ', '') }}(**config)
+{%- endif %}

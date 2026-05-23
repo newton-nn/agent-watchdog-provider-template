@@ -1,0 +1,27 @@
+# {{ cookiecutter.package_name }}
+
+{{ cookiecutter.description }}
+
+## Quick Start
+
+```bash
+# Install in dev mode
+pip install -e ".[dev]"
+
+# Run contract tests
+pytest
+
+# Register with agent-watchdog (automatic via entry points)
+# Add to your config.toml:
+# [providers.{{ cookiecutter.port }}.provider_name]
+# type = "{{ cookiecutter.provider_name }}"
+```
+
+## Contract
+
+This adapter implements the **{{ cookiecutter.port }}** port from agent-watchdog.
+See `tests/test_contract.py` for the contract test suite.
+
+## License
+
+{{ cookiecutter.license }}

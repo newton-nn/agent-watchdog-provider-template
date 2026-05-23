@@ -1,0 +1,65 @@
+"""Contract tests for {{ cookiecutter.package_name }}.
+
+Run these to verify your adapter satisfies the {{ cookiecutter.port }} contract.
+"""
+from __future__ import annotations
+
+import pytest
+
+from {{ cookiecutter.package_name }}.adapter import get_provider
+{%- if cookiecutter.port == "mission_control" %}
+from agent_watchdog.sdk.contract_tests import MissionControlContractTest
+{%- elif cookiecutter.port == "notifier" %}
+from agent_watchdog.sdk.contract_tests import NotifierContractTest
+{%- elif cookiecutter.port == "auth" %}
+from agent_watchdog.sdk.contract_tests import AuthContractTest
+{%- elif cookiecutter.port == "identity" %}
+from agent_watchdog.sdk.contract_tests import IdentityContractTest
+{%- elif cookiecutter.port == "ingress" %}
+from agent_watchdog.sdk.contract_tests import IngressContractTest
+{%- elif cookiecutter.port == "policy" %}
+from agent_watchdog.sdk.contract_tests import PolicyContractTest
+{%- endif %}
+
+
+@pytest.fixture
+def provider():
+    return get_provider({})
+
+{%- if cookiecutter.port == "mission_control" %}
+
+class TestMissionControlContract(MissionControlContractTest):
+    """Verify MissionControl contract compliance."""
+    pass
+{%- elif cookiecutter.port == "notifier" %}
+
+class TestNotifierContract(NotifierContractTest):
+    """Verify Notifier contract compliance."""
+    pass
+{%- elif cookiecutter.port == "auth" %}
+
+class TestAuthContract(AuthContractTest):
+    """Verify Auth contract compliance."""
+    pass
+{%- elif cookiecutter.port == "identity" %}
+
+class TestIdentityContract(IdentityContractTest):
+    """Verify Identity contract compliance."""
+    pass
+{%- elif cookiecutter.port == "ingress" %}
+
+class TestIngressContract(IngressContractTest):
+    """Verify Ingress contract compliance."""
+    pass
+{%- elif cookiecutter.port == "policy" %}
+
+class TestPolicyContract(PolicyContractTest):
+    """Verify Policy contract compliance."""
+    pass
+{%- endif %}
+
+
+def test_provider_loads():
+    """Basic smoke test — provider must load without error."""
+    assert provider is not None
+    assert hasattr(provider, "name")
